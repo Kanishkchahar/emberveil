@@ -1,0 +1,32 @@
+            objectName: "emberveilInput"
+            Accessible.name: qsTr("Preview only. Type sample text.")
+            readOnly: sessionManager.previewBusy
+            width: 162
+            height: 46
+            anchors.centerIn: parent
+            anchors.horizontalCenterOffset: -34
+            background: null
+            // Qt can re-enable its caret on focus or click. Hide the entire
+            // native text layer while the separate SDDM dots are displayed.
+            opacity: showPassword ? 1 : 0
+            color: "#f2ebe1"
+            selectionColor: "#985f36"
+            selectedTextColor: color
+            horizontalAlignment: TextInput.AlignHCenter
+            leftPadding: 0
+            rightPadding: 0
+            font.family: "CaskaydiaCove NF"
+            _rightActionsRow.visible: false
+            onLengthChanged: {
+                if (!length) showPassword = false
+                else if (showPassword) conceal.restart()
+            }
+            onShowPasswordChanged: {
+                if (showPassword) conceal.restart()
+                else conceal.stop()
+            }
+            Timer { id: conceal; interval: 5000; onTriggered: passwordBox.showPassword = false }
+            Shortcut {
+                sequence: "Ctrl+Backspace"
+                onActivated: passwordBox.clear()
+            }

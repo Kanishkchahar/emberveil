@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "io.github.kanishkchahar.caelestia.lock",
+        "Name": "Emberveil",
+        "Description": "A warm split clock, portrait and daily quote for Plasma",
+        "Version": "1.0.0",
+        "License": "GPL-3.0-or-later",
+        "Icon": "system-lock-screen",
+        "EnabledByDefault": true
+    }
+}
