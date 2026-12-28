@@ -105,7 +105,13 @@ Item {
             height: 624
             scale: 1/3
             readonly property url portraitUrl: Qt.resolvedUrl("../assets/avatar-cutout.png")
-            Component.onCompleted: loadImage(portraitUrl)
+            // GraphicsInfo can switch to software after component creation.
+            function ensurePortrait() {
+                if (available && visible && !isImageLoaded(portraitUrl) && !isImageLoading(portraitUrl))
+                    loadImage(portraitUrl)
+            }
+            onAvailableChanged: ensurePortrait()
+            onVisibleChanged: ensurePortrait()
             onImageLoaded: requestPaint()
             onPaint: {
                 if (!isImageLoaded(portraitUrl)) return
@@ -162,6 +168,7 @@ Item {
                 anchors.bottom: parent.bottom
                 width: card3d.width * 1.22
                 height: card3d.height + root.popoutHeight
+                sourceSize.width: 640
                 fillMode: Image.PreserveAspectFit
                 verticalAlignment: Image.AlignBottom
                 mipmap: true

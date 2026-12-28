@@ -1,5 +1,6 @@
-"""Install a user-local Plasma wallpaper and manage only its two lock screen keys."""
+"""Manage the Emberveil wallpaper and optional per-user interactive layout."""
 import argparse
+import live
 import fcntl
 import json
 import os
@@ -113,7 +114,7 @@ def install():
             if exists:
                 old.rename(DEST)
             raise
-    print(f"Idle wallpaper selected. The interactive layout is preview-only. Backup in {STATE}")
+    print(f"Idle wallpaper selected. Backup in {STATE}")
 
 
 def uninstall():
@@ -138,7 +139,7 @@ def uninstall():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["preview", "check", "install", "update", "uninstall", "status"])
+    parser.add_argument("action", choices=["live", "restore", "preview", "check", "install", "update", "uninstall", "status"])
     action = parser.parse_args().action
     if action == "preview":
         os.execv(sys.executable, [sys.executable, "-B", str(ROOT / "interactive/preview.py")])
@@ -147,6 +148,7 @@ def main():
     if action == "status":
         print("Package present:", DEST.is_dir(), "Backup present:", BACKUP.exists())
         print("Lock screen settings:", read())
+        live.status(DATA)
         return
     if os.geteuid() == 0:
         raise RuntimeError("Run as your desktop user without sudo.")
@@ -154,8 +156,12 @@ def main():
     STATE.mkdir(parents=True, exist_ok=True)
     with (STATE / "manage.lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if action == "uninstall":
-            uninstall()
+        if action in ("uninstall", "restore"):
+            live.remove(DATA)
+            if action == "uninstall":
+                uninstall()
+        elif action == "live" or (action == "update" and (DATA / live.REL / live.MARK).is_file()):
+            live.install(DATA)
         else:
             install()
 
@@ -163,5 +169,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, RuntimeError, subprocess.CalledProcessError, ValueError, KeyError) as exc:
+    except (OSError, RuntimeError, subprocess.SubprocessError, ValueError, KeyError) as exc:
         sys.exit(f"Emberveil: {exc}")

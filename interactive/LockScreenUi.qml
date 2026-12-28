@@ -15,11 +15,6 @@ Rectangle {
     property bool twelveHour: false
     property int offset: 0
     property date now: new Date()
-    property real reveal: 0
-    property real formReveal: 0
-    property real artReveal: 0
-    property real pointerX: 0
-    property real pointerY: 0
     readonly property bool stacked: width < height * 1.1
     readonly property var ink: ({
         text: "#f2ebe1", secondary: "#b2a596", primary: "#d99a5e",
@@ -39,48 +34,9 @@ Rectangle {
     Timer { interval: 1000; running: true; repeat: true; onTriggered: preview.now = new Date() }
     FontLoader { id: sans; source: "assets/google-sans-flex/GoogleSansFlex.ttf" }
 
-    ParallelAnimation {
-        running: true
-        NumberAnimation { target: preview; property: "reveal"; to: 1; duration: 700; easing.type: Easing.OutCubic }
-        SequentialAnimation {
-            PauseAnimation { duration: 120 }
-            NumberAnimation { target: preview; property: "artReveal"; to: 1; duration: 1200; easing.type: Easing.OutExpo }
-        }
-        SequentialAnimation {
-            PauseAnimation { duration: 250 }
-            NumberAnimation { target: preview; property: "formReveal"; to: 1; duration: 1000; easing.type: Easing.OutExpo }
-        }
-    }
-    HoverHandler {
-        onPointChanged: {
-            preview.pointerX = (point.position.x / Math.max(1, preview.width) - 0.5) * 12
-            preview.pointerY = (point.position.y / Math.max(1, preview.height) - 0.5) * 8
-        }
-    }
-    Image {
+    Backdrop {
+        id: backdrop
         anchors.fill: parent
-        source: "assets/background.jpg"
-        fillMode: Image.PreserveAspectCrop
-        opacity: preview.artReveal
-        transform: Translate {
-            x: preview.pointerX
-            y: preview.pointerY
-            Behavior on x { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
-            Behavior on y { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
-        }
-        SequentialAnimation on scale {
-            loops: Animation.Infinite
-            NumberAnimation { from: 1.045; to: 1.085; duration: 20000; easing.type: Easing.InOutSine }
-            NumberAnimation { from: 1.085; to: 1.045; duration: 20000; easing.type: Easing.InOutSine }
-        }
-    }
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0; color: "#880d0b0a" }
-            GradientStop { position: 0.42; color: "#380d0b0a" }
-            GradientStop { position: 1; color: "#cc0d0b0a" }
-        }
     }
     Item {
         id: stage
@@ -88,13 +44,12 @@ Rectangle {
         height: preview.stacked ? 1440 : 1080
         anchors.centerIn: parent
         scale: Math.min(parent.width / width, parent.height / height)
-        opacity: preview.reveal
+        opacity: backdrop.progress
         Item {
             x: preview.stacked ? 65 : 104
             y: preview.stacked ? 130 : 276
             width: 690; height: 524
-            opacity: preview.artReveal
-            transform: Translate { x: -28 * (1 - preview.artReveal) }
+            transform: Translate { x: -18 * (1 - backdrop.progress) }
             Text {
                 width: parent.width
                 horizontalAlignment: preview.stacked ? Text.AlignHCenter : Text.AlignLeft
@@ -142,8 +97,7 @@ Rectangle {
             y: preview.stacked ? 810 : 302
             width: 320; height: 300
             scale: preview.stacked ? 1.3 : 1
-            opacity: preview.formReveal
-            transform: Translate { y: 24 * (1 - preview.formReveal) }
+            transform: Translate { y: 16 * (1 - backdrop.progress) }
             Avatar {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 164; height: 164
@@ -203,7 +157,6 @@ Rectangle {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 54
             themeColors: preview.ink
-            opacity: preview.formReveal
             onSimulated: action => {
                 preview.simulations++
                 preview.notify(action + "  ·  Preview only")
