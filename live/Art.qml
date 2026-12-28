@@ -94,6 +94,13 @@ Rectangle {
             width: 320; height: 300
             scale: artRoot.stacked ? 1.3 : 1
             transform: Translate { y: 16 * (1 - backdrop.progress) }
+            SoftShade {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 124
+                width: 444; height: 184
+                tint: "#870f0b09"
+                core: 0.2
+            }
             Avatar {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 164; height: 164

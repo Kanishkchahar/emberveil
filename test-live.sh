@@ -16,6 +16,7 @@ mv "$target" "$tmp/unmanaged"
 diff -qr -x .emberveil-layout -x lockscreen "/usr/share/$shell" "$target"
 cmp "/usr/share/$shell/contents/lockscreen/LockScreen.qml" "$target/contents/lockscreen/LockScreen.qml"
 cmp "/usr/share/$shell/contents/lockscreen/PasswordSync.qml" "$target/contents/lockscreen/PasswordSync.qml"
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software python3 -B live/check_power.py "$target/contents/lockscreen"
 ./install.sh update
 ./install.sh restore
 test ! -e "$target"

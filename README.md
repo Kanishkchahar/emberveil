@@ -8,7 +8,7 @@ A lock-screen wallpaper for **KDE Plasma 6** with an amber clock, portrait and d
 
 ## Quick start
 
-Tested on Arch Linux with Plasma 6.8.4. You’ll need Python 3, PySide6 and KDE’s KConfig and KPackage tools. The compatibility checks use Arch’s greeter and desktop shell paths.
+Tested on Arch Linux with Plasma 6.8.4. You’ll need Python 3, PySide6 and KDE’s KConfig and KPackage tools. The interactive controls use the Material Symbols Rounded font. The compatibility checks use Arch’s greeter and desktop shell paths.
 
 ```bash
 git clone https://github.com/Kanishkchahar/emberveil.git
@@ -23,6 +23,10 @@ To apply the idle wallpaper, run `./install.sh install` as your desktop user. No
 
 Run `./install.sh live` as your desktop user. This local option targets the reviewed Plasma 6.8.4 QML files on Arch. The installer checks them and runs the greeter offscreen with an isolated D-Bus session before activation. No password is needed during setup. The next Win + L uses the interactive layout.
 
+The bottom row contains **Switch User**, **Sleep**, **Reboot** and **Power off**. Unavailable actions appear dimmed. Switch User opens KDE’s session chooser. Sleep uses KDE’s suspend action. To reboot or power off, click the button twice within three seconds, then unlock with your password to open KDE’s confirmation dialog. Esc, a failed unlock or a timeout cancels the request.
+
+The keyboard icon at the lower left toggles KDE’s virtual keyboard. On laptops the lower right shows the battery level and a lightning bolt when plugged in. On narrow screens the four session buttons move above these controls.
+
 **Update risk.** Plasma bundles its lock screen with the desktop. This command copies the complete installed shell to `~/.local/share/plasma/shells/org.kde.plasma.desktop` and customizes only its lock-screen directory. This takes precedence over the system package for your account, including the desktop and panel files. Only the lock-screen appearance is customized. The installer leaves the system files, KDE authentication backend and SDDM unchanged.
 
 - Before a Plasma upgrade, use `./install.sh restore` to remove the override. Run `./install.sh live` after the upgrade. Changed KDE lock-screen code requires review before reapplying.
@@ -34,7 +38,7 @@ Run `./install.sh live` as your desktop user. This local option targets the revi
 
 Run `./install.sh preview` to open a separate desktop window. Click the clock to toggle 12/24 hours, the quote to cycle it, or the portrait to focus the field. Type sample text to see the SDDM mask shapes, amber outline, reveal and clear controls, and animated arrow. The eye reveals the sample for five seconds. Ctrl+Backspace clears the field. Esc cancels a pending power confirmation, clears the input or closes the window when the field is empty. Mouse movement leaves the form in place.
 
-Enter and the arrow simulate submission and clear the field. The sleep, reboot and shutdown buttons only demonstrate the interface. They never perform system actions. The keyboard layout label appears when Plasma supplies a layout name.
+Enter and the arrow simulate submission and clear the field. All four buttons in the bottom row simulate actions in the preview. The keyboard layout label appears when Plasma supplies a layout name.
 
 ![Interactive preview](interactive-preview.png)
 
@@ -53,6 +57,7 @@ Use sample text only. This window uses Plasma’s password field and button from
 | `./install.sh update` | Refresh the active interactive layout, or the wallpaper if no override is active. |
 | `./install.sh uninstall` | Restore the two managed keys, preserving unrelated changes, then remove the installed plugin. |
 | `./test.sh` | Run installation, update, removal and rendering checks in a temporary home. |
+| `./test-live.sh` | Check the interactive layout, test power buttons with a mock session and verify recovery in a temporary home. |
 
 ## Wallpaper installation
 

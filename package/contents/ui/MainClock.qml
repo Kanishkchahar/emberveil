@@ -75,7 +75,7 @@ Item {
             id: spacer
 
             x: hourText.implicitWidth
-            width: 14
+            width: Math.round(17 * root.centerScale)
             height: 1
         }
 

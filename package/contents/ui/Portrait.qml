@@ -7,8 +7,16 @@ Item {
     required property string account
     required property string family
 
+    SoftShade {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 124
+        width: 444; height: 184
+        tint: "#870f0b09"
+        core: 0.2
+    }
     Rectangle {
         id: ring
+        antialiasing: true
         objectName: "portraitRing"
         scale: motion.containsMouse ? 1.055 : 1
         Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
@@ -32,6 +40,8 @@ Item {
         // high resolution so the same silhouette works with software rendering.
         Canvas {
             id: cutout
+            antialiasing: true
+            smooth: true
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -22
             width: 600
@@ -44,6 +54,7 @@ Item {
                 if (!isImageLoaded(portraitUrl)) return
                 const ctx = getContext("2d")
                 ctx.reset()
+                ctx.imageSmoothingEnabled = true
                 ctx.save()
                 ctx.beginPath()
                 ctx.moveTo(54, 0)

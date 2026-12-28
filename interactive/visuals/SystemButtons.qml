@@ -7,10 +7,13 @@ Item {
     property bool reducedMotion: false
 
     property int activeConfirmIndex: -1
-    property int focusedIndex: -1
-    signal simulated(string action)
+    property bool canSwitchUser: true
+    property bool canSleep: true
+    property bool canReboot: true
+    property bool canPowerOff: true
+    signal requested(string action)
     readonly property bool hasActiveConfirm: activeConfirmIndex >= 0
-    readonly property bool pointerOverAction: sleepBtn.hovered || rebootBtn.hovered || powerBtn.hovered
+    readonly property bool pointerOverAction: switchBtn.hovered || sleepBtn.hovered || rebootBtn.hovered || powerBtn.hovered
 
     implicitWidth: actions.implicitWidth
     implicitHeight: actions.implicitHeight
@@ -20,23 +23,13 @@ Item {
         activeConfirmIndex = -1;
     }
 
-    function activateFocused() {
-        if (focusedIndex === 0) {
-            sleepBtn.triggerAction();
-        } else if (focusedIndex === 1) {
-            rebootBtn.triggerAction();
-        } else if (focusedIndex === 2) {
-            powerBtn.triggerAction();
-        }
-    }
-
     Timer {
         id: confirmTimer
         interval: 3000
         onTriggered: root.activeConfirmIndex = -1
     }
 
-    component ActionButton: Rectangle {
+    component ActionButton: Item {
         id: button
 
         required property int index
@@ -48,7 +41,7 @@ Item {
         property bool actionAvailable: true
         signal triggered
 
-        readonly property bool focused: root.focusedIndex === index
+        readonly property bool focused: activeFocus
         readonly property bool confirming: root.activeConfirmIndex === index
         readonly property string hint: confirming ? confirmText : (statusText || labelText)
         readonly property alias hovered: hitArea.containsMouse
@@ -67,6 +60,10 @@ Item {
             }
         }
 
+        activeFocusOnTab: actionAvailable
+        Keys.onReturnPressed: event => { if (!event.isAutoRepeat) triggerAction() }
+        Keys.onEnterPressed: event => { if (!event.isAutoRepeat) triggerAction() }
+        Keys.onSpacePressed: event => { if (!event.isAutoRepeat) triggerAction() }
         Accessible.role: Accessible.Button
         Accessible.name: hint
         Accessible.focusable: actionAvailable
@@ -75,23 +72,15 @@ Item {
 
         width: 48
         height: width
-        radius: width / 2
-        color: confirming ? Qt.tint(root.themeColors.subComponents, "#44d6505b")
-            : (hovered || focused ? Qt.lighter(root.themeColors.subComponents, 1.45)
-                : root.themeColors.subComponents)
-        border.width: 1
-        border.color: confirming ? root.themeColors.error
-            : (focused ? root.themeColors.primary : root.themeColors.outline)
-
-        Behavior on color { enabled: !root.reducedMotion; ColorAnimation { duration: 140 } }
-        Behavior on border.color { enabled: !root.reducedMotion; ColorAnimation { duration: 140 } }
-
-        MaterialIcon {
-            anchors.centerIn: parent
-            text: button.iconText
-            color: button.confirming ? root.themeColors.error : root.themeColors.text
-            opacity: button.actionAvailable ? 1 : 0.45
-            pointSize: 16
+        ActionFace {
+            anchors.fill: parent
+            themeColors: root.themeColors
+            symbol: button.iconText
+            highlighted: button.hovered || button.focused
+            pressed: hitArea.pressed
+            confirming: button.confirming
+            available: button.actionAvailable
+            reducedMotion: root.reducedMotion
         }
 
         Rectangle {
@@ -130,29 +119,41 @@ Item {
         spacing: 12
 
         ActionButton {
+            id: switchBtn
+            index: 3
+            actionAvailable: root.canSwitchUser
+            iconText: "\ue9ed"
+            labelText: actionAvailable ? "Switch User" : "Switch User unavailable"
+            onTriggered: root.requested("Switch User")
+        }
+
+        ActionButton {
             id: sleepBtn
             index: 0
+            actionAvailable: root.canSleep
             iconText: "\uef44"
             labelText: actionAvailable ? "Sleep" : "Sleep unavailable"
-            onTriggered: root.simulated("Sleep")
+            onTriggered: root.requested("Sleep")
         }
 
         ActionButton {
             id: rebootBtn
             index: 1
             iconText: "\ue863"
-            labelText: "Reboot"
+            actionAvailable: root.canReboot
+            labelText: actionAvailable ? "Reboot" : "Reboot unavailable"
             confirmText: "Confirm reboot"
-            onTriggered: root.simulated("Reboot")
+            onTriggered: root.requested("Reboot")
         }
 
         ActionButton {
             id: powerBtn
             index: 2
             iconText: "\ue8ac"
-            labelText: "Power off"
+            actionAvailable: root.canPowerOff
+            labelText: actionAvailable ? "Power off" : "Power off unavailable"
             confirmText: "Confirm power off"
-            onTriggered: root.simulated("Power off")
+            onTriggered: root.requested("Power off")
         }
     }
 }

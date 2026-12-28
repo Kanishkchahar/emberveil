@@ -11,16 +11,28 @@ Rectangle {
     objectName: "passwordFrame"
     width: 320; height: 48
     radius: 24
-    color: "#f0241f1b"
-    border.width: filled ? 1.5 : 1
-    border.color: filled ? "#d99a5e" : "#3d342c"
-    Behavior on border.color { ColorAnimation { duration: 200 } }
+    antialiasing: true
+    color: field.activeFocus ? "#df201b17" : "#cd201b17"
+    border.width: 1
+    border.color: filled ? "#e6d99a5e" : field.activeFocus ? "#a6d99a5e" : "#5acfb9a0"
+    Behavior on color { ColorAnimation { duration: 220 } }
+    Behavior on border.color { ColorAnimation { duration: 220 } }
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -3
+        radius: frame.radius + 3
+        color: "transparent"
+        border.width: 2
+        border.color: "#d99a5e"
+        opacity: frame.field.activeFocus ? 0.16 : 0
+        Behavior on opacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+    }
     Rectangle {
         x: 24; y: 1; width: 272; height: 1.2
         gradient: Gradient {
             orientation: Gradient.Horizontal
             GradientStop { position: 0; color: "#00ffffff" }
-            GradientStop { position: 0.5; color: frame.filled ? "#64ffffff" : "#40ffffff" }
+            GradientStop { position: 0.5; color: frame.filled ? "#45ffead2" : "#25ffead2" }
             GradientStop { position: 1; color: "#00ffffff" }
         }
     }

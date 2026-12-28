@@ -92,8 +92,18 @@ def verify(view):
         QTest.keyClick(view, Qt.Key_Return)
         QTest.qWait(100)
         assert host.property("submissions") == n+2 and not field.property("length")
+        buttons = [point("power" + str(i)) for i in (3, 0, 1, 2)]
+        assert all(a.x() < b.x() and a.y() == b.y() for a, b in zip(buttons, buttons[1:]))
+        QTest.mouseMove(view, buttons[0])
+        QTest.qWait(230)
+        face = next(c for c in item("power3").childItems() if c.objectName() == "actionFace")
+        assert face.scale() > 1 and point("power3") == buttons[0]
+        simulations = host.property("simulations")
+        click("power3")
+        assert host.property("simulations") == simulations + 1
+        assert "Switch User" in host.property("feedback")
         click("power1")
-        assert host.property("simulations") == 0
+        assert host.property("simulations") == simulations + 1
         QTest.keyClick(view, Qt.Key_Escape)
         assert view.isVisible()
         print(f"{size} passed pointer, clock, quote, masking, reveal, clear, Esc, Ctrl+Backspace, submit and power cancellation checks")

@@ -53,6 +53,16 @@ Item {
         anchors.fill: parent
         z: 2
 
+        SoftShade {
+            anchors.centerIn: parent
+            width: parent.width + 52
+            height: width
+            tint: root.themeColors.primary
+            core: 0.73
+            opacity: root.hovered ? 0.36 : 0
+            Behavior on opacity { enabled: !root.reducedMotion; NumberAnimation { duration: 220 } }
+        }
+
         Rectangle {
             id: shapeMask
             anchors.fill: parent
@@ -91,12 +101,15 @@ Item {
                 anchors.bottom: parent.bottom
                 height: card3d.height
                 radius: shapeMask.radius
+                antialiasing: true
                 color: "#000000"
             }
         }
 
         Canvas {
             id: cutout
+            antialiasing: true
+            smooth: true
             visible: !root.effectsSupported
             z: 5
             anchors.centerIn: parent
@@ -117,6 +130,7 @@ Item {
                 if (!isImageLoaded(portraitUrl)) return
                 const ctx = getContext("2d")
                 ctx.reset()
+                ctx.imageSmoothingEnabled = true
                 ctx.save()
                 ctx.beginPath()
                 ctx.moveTo(54, 0)
@@ -141,6 +155,8 @@ Item {
             height: card3d.height + root.popoutHeight
             z: 4
             layer.enabled: root.effectsSupported
+            layer.smooth: true
+            layer.textureSize: Qt.size(Math.ceil(width * 2), Math.ceil(height * 2))
             layer.effect: OpacityMask {
                 maskSource: popOutMask
             }
@@ -210,6 +226,8 @@ Item {
                     }
                 ]
                 layer.enabled: root.effectsSupported
+                layer.smooth: true
+                layer.textureSize: Qt.size(Math.ceil(width * 2), Math.ceil(height * 2))
                 layer.effect: DropShadow {
                     radius: 20
                     samples: 25

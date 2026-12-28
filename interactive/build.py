@@ -23,6 +23,7 @@ def build(data):
     for name in ("LockScreen.qml", "PasswordSync.qml", "qmldir", "config.xml"):
         shutil.copy2(KDE / name, target / name)
     shutil.copytree(HERE / "visuals", target / "visuals")
+    shutil.copy2(ui / "SoftShade.qml", target / "visuals" / "SoftShade.qml")
     shutil.copy2(HERE / "LockScreenUi.qml", target / "LockScreenUi.qml")
 
     # Keep Plasma's native field, reveal action, button, keyboard and submit path.

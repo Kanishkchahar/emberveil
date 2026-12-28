@@ -98,6 +98,13 @@ Rectangle {
             width: 320; height: 300
             scale: preview.stacked ? 1.3 : 1
             transform: Translate { y: 16 * (1 - backdrop.progress) }
+            SoftShade {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 124
+                width: 444; height: 184
+                tint: "#870f0b09"
+                core: 0.2
+            }
             Avatar {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 164; height: 164
@@ -157,7 +164,7 @@ Rectangle {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 54
             themeColors: preview.ink
-            onSimulated: action => {
+            onRequested: action => {
                 preview.simulations++
                 preview.notify(action + "  ·  Preview only")
             }

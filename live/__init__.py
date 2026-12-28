@@ -49,12 +49,13 @@ def build(shell):
     shutil.copytree(ui / "assets", folder / "assets")
     for name in ["Quotes.js", "MainClock.qml"]:
         shutil.copy2(ui / name, folder / name)
-    shutil.copytree(parts / "visuals", folder / "visuals",
-                    ignore=shutil.ignore_patterns("SystemButtons.qml"))
+    shutil.copytree(parts / "visuals", folder / "visuals")
+    shutil.copy2(ui / "SoftShade.qml", folder / "visuals" / "SoftShade.qml")
     frame = folder / "visuals/PasswordFrame.qml"
     frame.write_text(frame.read_text().replace("Checking sample…", "Unlocking…")
                      .replace("sample", "password"))
-    shutil.copy2(HERE / "Art.qml", folder / "Art.qml")
+    for name in ("Art.qml", "PowerButtons.qml", "BatteryStatus.qml"):
+        shutil.copy2(HERE / name, folder / name)
 
     # Style the original KDE controls in place. Keep input, selection of
     # authenticators, suspend, error handling and submission in KDE's code.
@@ -82,6 +83,7 @@ import "visuals/shapes/material-shapes.js" as MaterialShapes'''),
 
     screen = folder / "LockScreenUi.qml"
     text = screen.read_text()
+    text = replace_once(text, 'import QtQuick.Layouts', 'import QtQuick.Layouts\nimport "visuals" as Ember')
     # Leave KDE's uiVisible state machine and timeouts intact. They govern
     # authentication activity independently of the persistent visual layout.
     # Remove KDE's full-screen launch fade together with the stock wallpaper.
@@ -107,8 +109,72 @@ import "visuals/shapes/material-shapes.js" as MaterialShapes'''),
             x: art.centerX - width / 2
             y: art.fieldY - height / 2 - 59 * scale
             opacity: art.formOpacity''')
+    # Move Sleep and Switch User into the bottom row. Keep KDE's Hibernate action.
+    start = text.index("                actionItems: [\n") + len("                actionItems: [\n")
+    stop = text.index("\n                ]", start)
+    actions = text[start:stop].split(",\n                    ActionButton {")
+    if len(actions) != 3 or any(call not in action for call, action in zip(
+            ("sessionManagement.suspend()", "sessionManagement.hibernate()", "sessionManagement.switchUser()"),
+            actions)):
+        raise RuntimeError("KDE's session actions have changed.")
+    text = text[:start] + "                    ActionButton {" + actions[1] + text[stop:]
+    text = replace_once(text, "        // Note: Containment masks", '''        PowerButtons {
+            id: powerDock
+            session: sessionManagement
+            themeColors: art.ink
+            visible: art.formVisible && !Keyboards.KWinVirtualKeyboard.visible
+            opacity: art.formOpacity
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: footer.verticalCenter
+            anchors.verticalCenterOffset: footer.compact ? -footer.height - 12 : 0
+            scale: Math.min(1.4, Math.max(0.85, parent.height / 1080))
+            onUnlockRequested: {
+                lockScreenRoot.uiVisible = true
+                mainBlock.mainPasswordBox.forceActiveFocus()
+            }
+            Connections {
+                target: authenticator
+                function onSucceeded() {
+                    if (authenticator.hadPrompt) powerDock.afterUnlock()
+                }
+                function onFailed(kind) { powerDock.cancel() }
+            }
+        }
+
+        // Note: Containment masks''')
+    # Keep KDE's input handling, accessibility labels and keyboard layout switcher.
+    text = replace_once(text, "id: footer", """id: footer
+            readonly property bool compact: width < (keyboardButton.visible ? 800 : 560) * powerDock.scale
+            opacity: art.formOpacity""")
+    text = replace_once(text, "margins: Kirigami.Units.smallSpacing",
+                        "margins: Math.round(28 * powerDock.scale)")
+    text = replace_once(text, 'id: virtualKeyboardButton', r'''id: virtualKeyboardButton
+                Layout.preferredWidth: Math.round(48 * powerDock.scale)
+                Layout.preferredHeight: Layout.preferredWidth
+                padding: 0
+                background: null
+                Accessible.name: text
+                PlasmaComponents3.ToolTip.text: text
+                PlasmaComponents3.ToolTip.visible: hovered || visualFocus
+                contentItem: Ember.ActionFace {
+                    themeColors: art.ink
+                    symbol: Keyboards.KWinVirtualKeyboard.visible ? "\ue31a" : "\ue312"
+                    highlighted: virtualKeyboardButton.hovered || virtualKeyboardButton.visualFocus
+                        || Keyboards.KWinVirtualKeyboard.visible
+                    pressed: virtualKeyboardButton.down
+                }''')
+    text = replace_once(text, 'Battery {}', '''BatteryStatus {
+                id: batteryStatus
+                themeColors: art.ink
+                uiScale: powerDock.scale
+            }''')
+    text = replace_once(text, "onPasswordResult: password => {", """onPasswordResult: password => {
+                    powerDock.submitted = powerDock.pendingAction.length > 0""")
+    for marker in ("function onAboutToSuspend() {", "Keys.onEscapePressed: {"):
+        text = replace_once(text, marker, marker + "\n            powerDock.cancel()")
     # Hide a revealed password when KDE deactivates this monitor or goes idle.
-    text = replace_once(text, "authenticator.stopAuthenticating();", """mainBlock.mainPasswordBox.showPassword = false;
+    text = replace_once(text, "authenticator.stopAuthenticating();", """powerDock.cancel()
+                mainBlock.mainPasswordBox.showPassword = false;
                 authenticator.stopAuthenticating();""")
     text = replace_once(text, 'showUserList: userList.y + mainStack.y > 0', 'showUserList: false')
     text = replace_once(text, 'cursorShape: uiVisible ? Qt.ArrowCursor : Qt.BlankCursor', 'cursorShape: Qt.ArrowCursor')

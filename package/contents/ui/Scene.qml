@@ -140,9 +140,13 @@ Rectangle {
                     Text {
                         text: scene.quote.author
                         textFormat: Text.PlainText
-                        color: scene.paletteColors.secondary
+                        color: scene.paletteColors.text
+                        opacity: 0.93
                         font.family: sans.name
-                        font.pixelSize: 15
+                        font.pixelSize: 16
+                        font.weight: Font.Medium
+                        style: Text.Raised
+                        styleColor: "#b315100c"
                     }
                 }
             }

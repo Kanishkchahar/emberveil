@@ -95,7 +95,7 @@ Item {
             visible: !root.centered
             text: "A LITTLE PERSPECTIVE"
             color: root.themeColors.secondary
-            opacity: 0.55
+            opacity: 0.78
             font.family: "Rubik"
             font.pixelSize: 11
             font.letterSpacing: 3
@@ -121,14 +121,17 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 22; height: 1
                 color: root.themeColors.secondary
-                opacity: 0.5
+                opacity: 0.8
             }
             Text {
                 id: author
                 width: root.centered ? undefined : quote.width - 100
-                color: root.themeColors.secondary
-                opacity: 0.72
-                font.pixelSize: 13
+                color: root.themeColors.text
+                opacity: 0.93
+                font.pixelSize: 16
+                font.weight: Font.Medium
+                style: Text.Raised
+                styleColor: "#b315100c"
                 font.family: "Rubik"
                 elide: Text.ElideRight
             }

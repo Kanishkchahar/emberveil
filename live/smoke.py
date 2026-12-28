@@ -18,7 +18,18 @@ def test(stage):
             interval: 1900
             running: true
             onTriggered: {
-                if (mainBlock.mainPasswordBox.visible && art.formVisible && mainStack.opacity > 0.95) {
+                const row = powerDock.mapToItem(lockScreenRoot, 0, 0, powerDock.width, powerDock.height)
+                const inBounds = row.x >= 0 && row.y >= 0 && row.x + row.width <= lockScreenRoot.width
+                    && row.y + row.height <= lockScreenRoot.height
+                const leftControl = keyboardButton.visible ? keyboardButton : virtualKeyboardButton
+                const clearOfControls = row.y + row.height <= footer.y
+                    || (row.x >= footer.x + leftControl.x + leftControl.width
+                        && (!batteryStatus.visible || row.x + row.width <= footer.x + batteryStatus.x))
+                const keyboardReady = virtualKeyboardButton.visible && virtualKeyboardButton.width > 0
+                    && Math.abs(virtualKeyboardButton.width - virtualKeyboardButton.height) <= 1
+                if (powerDock.visible && powerDock.opacity > 0.95 && inBounds && row.width > 0 && row.height > 0
+                        && keyboardReady && clearOfControls
+                        && mainBlock.mainPasswordBox.visible && art.formVisible && mainStack.opacity > 0.95) {
                     console.log("EMBER_SCREEN_READY", mainBlock.mainPasswordBox.activeFocus)
                 }
             }
@@ -42,4 +53,4 @@ def test(stage):
         if proc.returncode != 124 or "EMBER_SCREEN_READY true" not in proc.stdout or any(
                 tag in proc.stdout for tag in ("falling back", "ReferenceError:", "TypeError:", "Binding loop")):
             raise RuntimeError("Isolated KDE greeter check failed.\n" + proc.stdout[-2400:])
-        print("Offscreen KDE greeter loaded the interactive layout with keyboard focus.")
+        print("Offscreen KDE greeter showed the power row and focused the password field.")
