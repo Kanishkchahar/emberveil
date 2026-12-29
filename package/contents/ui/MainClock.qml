@@ -13,6 +13,17 @@ Item {
 
     property real centerScale: 1
     property date currentTime: new Date()
+    readonly property bool windowActive: Window.active
+    onVisibleChanged: if (visible) currentTime = new Date()
+    onWindowActiveChanged: if (windowActive) currentTime = new Date()
+
+    // Recalculate the next minute boundary after each tick, even after delays.
+    Timer {
+        interval: 60000 - (root.currentTime.getTime() % 60000)
+        running: root.visible
+        repeat: true
+        onTriggered: root.currentTime = new Date()
+    }
 
     readonly property int hourPx: Math.round(224 * centerScale)
     readonly property int minutePx: Math.round((ap ? 121.6 : 224) * centerScale)

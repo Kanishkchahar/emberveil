@@ -14,6 +14,7 @@ Item {
 
     HoverHandler {
         id: pointer
+        enabled: backdrop.GraphicsInfo.api !== GraphicsInfo.Software
     }
     Image {
         anchors.fill: parent
@@ -23,14 +24,8 @@ Item {
         transform: Translate {
             x: pointer.hovered ? (pointer.point.position.x / Math.max(1, backdrop.width) - 0.5) * 12 : 0
             y: pointer.hovered ? (pointer.point.position.y / Math.max(1, backdrop.height) - 0.5) * 8 : 0
-            Behavior on x { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
-            Behavior on y { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
-        }
-        SequentialAnimation on scale {
-            running: backdrop.progress === 1
-            loops: Animation.Infinite
-            NumberAnimation { from: 1.045; to: 1.085; duration: 20000; easing.type: Easing.InOutSine }
-            NumberAnimation { from: 1.085; to: 1.045; duration: 20000; easing.type: Easing.InOutSine }
+            Behavior on x { SmoothedAnimation { velocity: 32; duration: 320 } }
+            Behavior on y { SmoothedAnimation { velocity: 32; duration: 320 } }
         }
     }
     Rectangle {

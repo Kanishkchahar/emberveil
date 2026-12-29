@@ -17,7 +17,7 @@ Rectangle {
     property bool showQuote: true
     property string account: decodeURIComponent(StandardPaths.writableLocation(StandardPaths.HomeLocation).toString().split("/").pop())
 
-    property date now: new Date()
+    readonly property date now: mainClock.currentTime
     readonly property int day: Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000)
     readonly property var quote: Quotes.entries[(day + offset) % Quotes.entries.length]
     readonly property bool stacked: width < 1.1 * height
@@ -26,12 +26,6 @@ Rectangle {
     readonly property var paletteColors: ({
         text: "#f7efe4", primary: "#b7804f", secondary: "#dfd0bc", subComponents: "#2a211b"
     })
-    Timer {
-        interval: 1000
-        running: scene.visible
-        repeat: true
-        onTriggered: scene.now = new Date()
-    }
     FontLoader { id: sans; source: "assets/google-sans-flex/GoogleSansFlex.ttf" }
     Image {
         anchors.fill: parent
@@ -83,6 +77,7 @@ Rectangle {
                 font.letterSpacing: 4
             }
             MainClock {
+                id: mainClock
                 objectName: "clock"
                 reducedMotion: scene.reducedMotion
                 MouseArea {
@@ -93,7 +88,6 @@ Rectangle {
                 }
                 y: 62
                 x: scene.stacked ? (parent.width - width) / 2 : 0
-                currentTime: scene.now
                 centerScale: 1.48
                 ap: scene.twelveHour
                 themeColors: scene.paletteColors

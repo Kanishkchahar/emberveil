@@ -14,7 +14,7 @@ Rectangle {
     color: "#12100e"
     clip: true
     property bool twelveHour: false
-    property date now: new Date()
+    readonly property date now: mainClock.currentTime
     readonly property bool stacked: width < height * 1.1
     readonly property var ink: ({
         text: "#f2ebe1", secondary: "#b2a596", primary: "#d99a5e",
@@ -26,7 +26,6 @@ Rectangle {
         onPrimary: "#241812", subComponents: "#2a211b", outline: "#40ffffff",
         inverseOnSurface: "#685348", error: "#ffb4a0"
     })
-    Timer { interval: 1000; running: true; repeat: true; onTriggered: artRoot.now = new Date() }
     FontLoader { id: sans; source: "assets/google-sans-flex/GoogleSansFlex.ttf" }
 
     Backdrop {
@@ -56,11 +55,11 @@ Rectangle {
                 opacity: 0.85
             }
             MainClock {
+                id: mainClock
                 objectName: "clock"
                 x: artRoot.stacked ? (parent.width - width) / 2 : 0
                 y: 62
                 centerScale: 1.48
-                currentTime: artRoot.now
                 themeColors: artRoot.light
                 ap: artRoot.twelveHour
                 reducedMotion: false

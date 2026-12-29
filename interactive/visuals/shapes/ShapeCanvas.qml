@@ -22,7 +22,7 @@ Canvas {
     // Internals: anim
     property var prevRoundedPolygon: null
     property double progress: 1
-    property var morph: new Morph.Morph(roundedPolygon, roundedPolygon)
+    property var morph: null
     property Animation animation: NumberAnimation {
         duration: 350
         easing.type: Easing.BezierSpline
@@ -30,8 +30,13 @@ Canvas {
     }
 
     onRoundedPolygonChanged: {
-        delete root.morph;
-        root.morph = new Morph.Morph(root.prevRoundedPolygon ?? root.roundedPolygon, root.roundedPolygon);
+        // The initial outline needs no shape matching or animation.
+        if (!root.prevRoundedPolygon) {
+            root.prevRoundedPolygon = root.roundedPolygon;
+            requestPaint();
+            return;
+        }
+        root.morph = new Morph.Morph(root.prevRoundedPolygon, root.roundedPolygon);
         morphBehavior.enabled = false;
         root.progress = 0;
         morphBehavior.enabled = true;
@@ -57,9 +62,10 @@ Canvas {
         ctx.imageSmoothingEnabled = true;
         ctx.fillStyle = root.color;
         ctx.clearRect(0, 0, width, height);
-        if (!root.morph)
+        if (!root.roundedPolygon)
             return;
-        const cubics = root.morph.asCubics(root.progress);
+        const cubics = root.morph && root.progress !== 1
+            ? root.morph.asCubics(root.progress) : root.roundedPolygon.cubics;
         if (cubics.length === 0)
             return;
         const size = Math.min(root.width, root.height);

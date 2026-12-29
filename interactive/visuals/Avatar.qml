@@ -240,7 +240,9 @@ Item {
                     if (status === Image.Error)
                         retryTimer.start();
                 }
-                Component.onCompleted: loadNext()
+                // Software rendering already draws the cutout with the Canvas.
+                onVisibleChanged: if (visible && candidateIndex === 0) loadNext()
+                Component.onCompleted: if (visible && candidateIndex === 0) loadNext()
 
                 Timer {
                     id: retryTimer

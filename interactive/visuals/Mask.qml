@@ -1,8 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
-import "shapes/material-shapes.js" as MaterialShapes
-import "shapes/shapes/morph.js" as Morph
+import "shapes/dot-path.js" as DotPath
 
 Item {
     id: passwordRoot
@@ -12,22 +11,12 @@ Item {
     readonly property int count: field.length
     onCountChanged: {
         while (dotModel.count < count)
-            dotModel.append({shapeIdx: Math.floor(Math.random() * 5)})
+            dotModel.append({shapeIdx: Math.floor(Math.random() * DotPath.shapes.length)})
         while (dotModel.count > count) dotModel.remove(dotModel.count - 1)
     }
 
     ListModel {
         id: dotModel
-    }
-
-    function dotPath(morph, progress, size) {
-        const cubics = morph.asCubics(progress);
-        if (!cubics || cubics.length === 0)
-            return "";
-        let d = "M " + (cubics[0].anchor0X * size) + " " + (cubics[0].anchor0Y * size);
-        for (const c of cubics)
-            d += " C " + (c.control0X * size) + " " + (c.control0Y * size) + " " + (c.control1X * size) + " " + (c.control1Y * size) + " " + (c.anchor1X * size) + " " + (c.anchor1Y * size);
-        return d + " Z";
     }
 
     ListView {
@@ -63,8 +52,6 @@ Item {
             scale: 0
             opacity: 0
 
-            property var shapeGetters: [MaterialShapes.getGem, MaterialShapes.getSunny, MaterialShapes.getCookie4Sided, MaterialShapes.getVerySunny, MaterialShapes.getCookie6Sided]
-            property var morph: new Morph.Morph(shapeGetters[shapeIdx](), MaterialShapes.getCircle())
             property real morphProgress: 0
 
             Shape {
@@ -77,7 +64,7 @@ Item {
                     strokeWidth: 0
 
                     PathSvg {
-                        path: passwordRoot.dotPath(dot.morph, dot.morphProgress, Math.min(dot.width, dot.height))
+                        path: DotPath.path(dot.shapeIdx, dot.morphProgress, dot.width)
                     }
                 }
             }

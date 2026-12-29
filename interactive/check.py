@@ -1,7 +1,7 @@
 """Exercise the preview with generated, non-secret input only."""
 import sys
-from PySide6.QtTest import QTest
-from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtTest import QSignalSpy, QTest
+from PySide6.QtCore import QDateTime, QPoint, QPointF, Qt
 
 def verify(view):
     def walk(item):
@@ -22,6 +22,15 @@ def verify(view):
 
     view.resize(1440,810)
     QTest.qWait(1550)
+    # Allow occasional clock, battery and caret updates, never continuous frames.
+    frames = QSignalSpy(view.frameSwapped)
+    QTest.qWait(650)
+    assert frames.count() <= 5, f"Idle screen rendered {frames.count()} frames in 650 ms"
+    # Simulate the end of a minute without depending on the wall clock.
+    clock = item("clock")
+    clock.setProperty("currentTime", QDateTime.fromMSecsSinceEpoch(59930))
+    QTest.qWait(250)
+    assert abs(clock.property("currentTime").msecsTo(QDateTime.currentDateTime())) < 1000
     host, field = item("previewHost"), item("emberveilInput")
     for size in [(1440,810), (800,600), (540,960)]:
         view.resize(*size)

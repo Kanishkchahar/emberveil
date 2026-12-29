@@ -14,7 +14,7 @@ Rectangle {
     property string feedback: ""
     property bool twelveHour: false
     property int offset: 0
-    property date now: new Date()
+    readonly property date now: mainClock.currentTime
     readonly property bool stacked: width < height * 1.1
     readonly property var ink: ({
         text: "#f2ebe1", secondary: "#b2a596", primary: "#d99a5e",
@@ -31,7 +31,6 @@ Rectangle {
         dismiss.restart()
     }
     Timer { id: dismiss; interval: 2000; onTriggered: preview.feedback = "" }
-    Timer { interval: 1000; running: true; repeat: true; onTriggered: preview.now = new Date() }
     FontLoader { id: sans; source: "assets/google-sans-flex/GoogleSansFlex.ttf" }
 
     Backdrop {
@@ -61,11 +60,11 @@ Rectangle {
                 opacity: 0.85
             }
             MainClock {
+                id: mainClock
                 objectName: "clock"
                 x: preview.stacked ? (parent.width - width) / 2 : 0
                 y: 62
                 centerScale: 1.48
-                currentTime: preview.now
                 themeColors: preview.light
                 ap: preview.twelveHour
                 reducedMotion: false
